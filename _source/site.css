@@ -179,6 +179,9 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 .proj .it .sum{font:900 clamp(40px,3.9vw,78px)/.9 var(--cond);text-transform:uppercase}
 .proj .it .sum i{font-style:normal;color:var(--hot)}
 .proj .it .sum span{display:block;margin-top:6px;font:700 clamp(11px,.85vw,16px)/1.2 var(--text);letter-spacing:.05em;color:var(--mute)}
+.proj .it .sum .romi{display:block;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14);font:700 clamp(12px,.9vw,17px)/1.6 var(--text);letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:var(--soft)}
+.proj .it .sum .romi b{color:var(--hot);font-weight:700}
+.proj .pnote{margin-top:clamp(14px,1.4vw,26px);color:var(--mute);font-size:clamp(12px,.9vw,16px)}
 @media(max-width:1100px){.proj .pg{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.proj .pg{grid-template-columns:1fr}.proj .it{min-height:0}}
 
@@ -191,6 +194,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 .case .metric .num.t{font-size:clamp(56px,8vw,156px)}
 .case .metric .num i{font-style:normal;color:var(--hot)}
 .case .reach b{display:block;font:900 clamp(34px,3.6vw,72px)/.9 var(--cond)}
+.case .reach .rn{display:block;margin-top:8px;font:700 clamp(11px,.85vw,15px)/1.2 var(--text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
 .case .sumsub{margin-top:12px;color:var(--mute)}
 .case .links{display:flex;gap:12px;flex-wrap:wrap;margin-top:clamp(18px,1.8vw,32px)}
 .case .cr{padding-top:clamp(6px,1.2vw,20px)}

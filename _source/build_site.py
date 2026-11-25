@@ -90,6 +90,74 @@ cases.append(dict(id='c9', n=9, tag='Личный запуск', lines=['Сво�
                   det='Свой личный запуск на 1 000 000 ₽ за 2 недели: реалити-шоу «Миллионный запуск». Все шаги и воронки — в подробном разборе по ссылке.', did=None,
                   gal=[dict(img=['p32_X86.jpg'], cap='Реалити-шоу «Миллионный запуск»', href='https://teletype.in/@vitaliy.lugovoj/vuhYHM8R_1_', hl='Подробный запуск')]))
 
+# ROMI = (выручка - расходы на рекламу) / расходы на рекламу * 100%. Расходы на рекламу дал владелец сайта.
+# Проекты без расходов в словаре не показываются (ждём данные): c6, c7.
+# c3 (школа психологов): продажи 2–3 млн ₽ за цикл в 2 месяца, реклама 70 000 ₽ в месяц, то есть 140 000 ₽ за цикл.
+RANGE = {'c3': (2000000, 3000000, 140000, 70000)}
+# ROI = (выручка - все расходы) / все расходы * 100%. Все расходы: у большинства это только реклама, у c8 реклама 150 000 + ещё 70 000.
+# c3 (школа психологов): к рекламе 140 000 ₽ за цикл добавляется ещё 80 000 ₽ за цикл, всего 220 000 ₽ за 2 месяца.
+RANGE_TOTAL = {'c3': 220000}
+TOTAL = {'c1': 180000, 'c2': 30000, 'c4': 60000, 'c5': 30000, 'c8': 220000}
+AD = {'c1': 180000, 'c2': 30000, 'c4': 60000, 'c5': 30000, 'c8': 150000}
+FREE = {'c9'}   # без вложений в рекламу: процент не считается (деление на ноль)
+
+
+def romi_pct(c):
+    r = c.get('sum')
+    sp = AD.get(c['id'])
+    if not r or not sp:
+        return None
+    return round((r - sp) * 100 / sp)
+
+
+def romi_range(c):
+    lo, hi, sp, month = RANGE[c['id']]
+    return '%s–%s%%' % (money(round((lo - sp) * 100 / sp)), money(round((hi - sp) * 100 / sp)))
+
+
+def roi_pct(c):
+    r = c.get('sum')
+    sp = TOTAL.get(c['id'])
+    if not r or not sp:
+        return None
+    return round((r - sp) * 100 / sp)
+
+
+def roi_range(c):
+    lo, hi = RANGE[c['id']][0], RANGE[c['id']][1]
+    sp = RANGE_TOTAL[c['id']]
+    return '%s–%s%%' % (money(round((lo - sp) * 100 / sp)), money(round((hi - sp) * 100 / sp)))
+
+
+def romi_card(c):
+    if c['id'] in RANGE:
+        return '<em class="romi">ROMI <b>%s</b><br>ROI <b>%s</b></em>' % (romi_range(c), roi_range(c))
+    if c['id'] in FREE:
+        return '<em class="romi">ROMI и ROI <b>без вложений</b></em>'
+    v, w = romi_pct(c), roi_pct(c)
+    if v is None:
+        return ''
+    if w == v:
+        return '<em class="romi">ROMI = ROI <b>%s%%</b></em>' % money(v)
+    return '<em class="romi">ROMI <b>%s%%</b><br>ROI <b>%s%%</b></em>' % (money(v), money(w))
+
+
+def romi_case(c):
+    if c['id'] in RANGE:
+        return ('<div class="reach"><small>ROMI за 2 месяца</small><b>%s</b><span class="rn">реклама %s ₽ в месяц</span></div>'
+                '<div class="reach"><small>ROI за 2 месяца</small><b>%s</b><span class="rn">все расходы %s ₽ за цикл</span></div>') % (
+            romi_range(c), money(RANGE[c['id']][3]), roi_range(c), money(RANGE_TOTAL[c['id']]))
+    if c['id'] in FREE:
+        return '<div class="reach"><small>ROMI и ROI</small><b>Без вложений</b><span class="rn">без рекламного бюджета</span></div>'
+    v, w = romi_pct(c), roi_pct(c)
+    if v is None:
+        return ''
+    if w == v:
+        return '<div class="reach"><small>ROMI = ROI</small><b>%s%%</b><span class="rn">все расходы %s ₽</span></div>' % (money(v), money(TOTAL[c['id']]))
+    return ('<div class="reach"><small>ROMI</small><b>%s%%</b><span class="rn">реклама %s ₽</span></div>'
+            '<div class="reach"><small>ROI</small><b>%s%%</b><span class="rn">все расходы %s ₽</span></div>') % (money(v), money(AD[c['id']]), money(w), money(TOTAL[c['id']]))
+
+
 # маленький золотой сейф со стопками таких же монет; в прорезь на крышке падает монетка (см. site.js)
 def _stack(cx, base, n):
     return ''.join('<ellipse cx="%d" cy="%d" rx="11" ry="4" fill="url(#sgc)" stroke="#8f5d0e" stroke-width="1"/>' % (cx, base - 4 * k) for k in range(n))
@@ -182,12 +250,13 @@ section('about', 'Обо мне', f'''
 cards = ''
 for k, c in enumerate(cases):
     st = c['sumtxt'].replace(' ₽', '<i>&nbsp;₽</i>')
-    cards += '<a class="it card" href="#%s" %s><small><span>Кейс <b>%02d</b></span><span>→</span></small><div><h3>%s</h3></div><div class="sum">%s<span>%s</span></div></a>' % (
-        c['id'], a('up', (k % 3) * .08), c['n'], esc(c['short']), st, esc(c['sumnote']))
+    cards += '<a class="it card" href="#%s" %s><small><span>Кейс <b>%02d</b></span><span>→</span></small><div><h3>%s</h3></div><div class="sum">%s<span>%s</span>%s</div></a>' % (
+        c['id'], a('up', (k % 3) * .08), c['n'], esc(c['short']), st, esc(c['sumnote']), romi_card(c))
 section('projects', 'Мои проекты', f'''
 <div class="kicker">Вот мои проекты</div>
 <div style="margin-top:14px">{hd(['Мои <em>проекты</em>'], 'l')}</div>
-<div class="pg">{cards}</div>''', 'proj', '50%', '60%')
+<div class="pg">{cards}</div>
+<p class="pnote">ROMI считается от расходов на рекламу, ROI от всех расходов проекта: (выручка − расходы) ÷ расходы × 100%.</p>''', 'proj', '50%', '60%')
 
 # ---------------------------------------------------------------- КЕЙСЫ
 for c in cases:
@@ -197,6 +266,7 @@ for c in cases:
     else:
         metric = '<div class="num t">%s</div>' % c['sumtxt_big'].replace('₽', '<i>₽</i>')
     reach = '<div class="reach"><small>Охваты</small><b>%s</b></div>' % money(c['reach']) if c.get('reach') else ''
+    reach += romi_case(c)
     sub = '<div class="cap sumsub" %s>%s</div>' % (a('up', .3), esc(c['sumsub'])) if c.get('sumsub') else ''
     links = ''
     if c.get('href'):
