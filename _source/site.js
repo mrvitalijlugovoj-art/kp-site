@@ -121,36 +121,52 @@
 
     /* звук: монетка стукается о крышку и падает в сейф. Он синтезируется на лету, звуковых файлов нет.
        Браузеры разрешают звук только после касания страницы (клик, тап, клавиша), до этого монетка падает молча */
-    var actx = null, master = null;
+    var actx = null, master = null, muted = false, snd = D.querySelector('.snd');
+    function setLabel() { if (snd) { snd.textContent = muted ? 'звук выкл' : (actx && actx.state === 'running' ? 'звук вкл' : 'включить звук'); snd.setAttribute('aria-pressed', String(!muted)); } }
     function unlock() {
       try {
         if (!actx) {
-          var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return;
-          actx = new AC(); master = actx.createGain(); master.gain.value = .7; master.connect(actx.destination);
+          var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return Promise.resolve();
+          actx = new AC();
+          /* компрессор не даёт звуку хрипеть, когда несколько тонов звучат вместе */
+          var cmp = actx.createDynamicsCompressor(); cmp.threshold.value = -14; cmp.ratio.value = 6;
+          master = actx.createGain(); master.gain.value = .6; master.connect(cmp); cmp.connect(actx.destination);
         }
-        if (actx.state === 'suspended') actx.resume();
-      } catch (e) {}
+        var p = actx.state === 'suspended' ? actx.resume() : Promise.resolve();
+        return p.then(setLabel, setLabel);
+      } catch (e) { return Promise.resolve(); }
     }
-    ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { W.addEventListener(ev, unlock, { passive: true }); });
-    function tone(t, f, dur, gain, type) {
+    ['pointerdown', 'mousedown', 'keydown', 'touchend', 'click'].forEach(function (ev) { W.addEventListener(ev, unlock, { passive: true }); });
+    function tone(t, f, dur, gain, type, f2) {
       var o = actx.createOscillator(), g = actx.createGain();
       o.type = type; o.frequency.setValueAtTime(f, t);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * .6);   /* тон «падает» вниз */
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(gain, t + .004);       /* резкий удар */
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);      /* затухание */
       o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
     }
+    /* звон монеты: несколько металлических тонов, слышно даже на ноутбучных динамиках */
+    function clink(t) {
+      tone(t, 1760, .45, .34, 'triangle'); tone(t, 2637, .38, .28, 'triangle'); tone(t, 3951, .26, .18, 'sine'); tone(t, 5274, .16, .10, 'sine');
+    }
     function coinSound() {
       try {
-        if (!actx || actx.state !== 'running') return;
+        if (muted || !actx || actx.state !== 'running') return;
         var t = actx.currentTime + .02;
-        /* удар монеты о крышку: короткий металлический звон */
-        tone(t, 2637, .34, .10, 'triangle'); tone(t, 3951, .22, .06, 'sine'); tone(t, 5300, .12, .03, 'sine');
-        /* через 0,46 с (когда монета ушла в прорезь): глухой стук и звон монет внутри */
-        var t2 = t + .46;
-        tone(t2, 190, .22, .22, 'sine');
-        tone(t2, 1760, .5, .07, 'triangle'); tone(t2 + .05, 2349, .45, .05, 'triangle'); tone(t2 + .11, 3136, .4, .04, 'triangle');
+        clink(t);                                   /* удар монеты о крышку */
+        var t2 = t + .46;                           /* монета ушла в прорезь */
+        tone(t2, 330, .22, .75, 'sine', 140);       /* глухой стук корпуса */
+        tone(t2, 700, .16, .30, 'triangle', 300);
+        clink(t2 + .06); clink(t2 + .17);           /* звон монет внутри */
       } catch (e) {}
+    }
+    if (snd) {
+      setLabel();
+      snd.addEventListener('click', function () {
+        muted = !muted; setLabel();
+        if (!muted) unlock().then(function () { if (actx && actx.state === 'running') clink(actx.currentTime + .02); });
+      });
     }
 
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
