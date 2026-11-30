@@ -119,58 +119,6 @@
     D.body.appendChild(coin);
     var A = [], r = 13, raf = 0, landed = false, landT = 0;
 
-    /* звук: монетка стукается о крышку и падает в сейф. Он синтезируется на лету, звуковых файлов нет.
-       Браузеры разрешают звук только после касания страницы (клик, тап, клавиша), до этого монетка падает молча */
-    var actx = null, master = null, pendingT = 0, hint = D.querySelector('.snd-hint');
-    function showHint(on) { if (hint) hint.classList.toggle('show', !!on); }
-    function unlock() {
-      try {
-        if (!actx) {
-          var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return Promise.resolve();
-          actx = new AC();
-          /* компрессор не даёт звуку хрипеть, когда несколько тонов звучат вместе */
-          var cmp = actx.createDynamicsCompressor(); cmp.threshold.value = -14; cmp.ratio.value = 6;
-          master = actx.createGain(); master.gain.value = .42; master.connect(cmp); cmp.connect(actx.destination);
-        }
-        var p = actx.state === 'suspended' ? actx.resume() : Promise.resolve();
-        /* если монета уже упала молча, то на первое же касание страницы звон проигрывается вдогонку */
-        return p.then(function () {
-          if (pendingT && actx.state === 'running') {
-            var fresh = performance.now() - pendingT < 20000;
-            pendingT = 0; showHint(false);
-            if (fresh) coinSound();
-          }
-        });
-      } catch (e) { return Promise.resolve(); }
-    }
-    ['pointerdown', 'mousedown', 'keydown', 'touchend', 'click'].forEach(function (ev) { W.addEventListener(ev, unlock, { passive: true }); });
-    function tone(t, f, dur, gain, type, f2) {
-      var o = actx.createOscillator(), g = actx.createGain();
-      o.type = type; o.frequency.setValueAtTime(f, t);
-      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * .6);   /* тон «падает» вниз */
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(gain, t + .004);       /* резкий удар */
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);      /* затухание */
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
-    }
-    /* звон монеты: несколько металлических тонов, слышно даже на ноутбучных динамиках */
-    function clink(t) {
-      tone(t, 1760, .45, .34, 'triangle'); tone(t, 2637, .38, .28, 'triangle'); tone(t, 3951, .26, .18, 'sine'); tone(t, 5274, .16, .10, 'sine');
-    }
-    function coinSound() {
-      try {
-        if (!actx || actx.state !== 'running') {
-          /* браузер ещё не разрешил звук (не было клика, касания или клавиши): подсказываем один раз */
-          pendingT = performance.now(); showHint(true); return;
-        }
-        var t = actx.currentTime + .02;
-        clink(t);                                   /* удар монеты о крышку */
-        var t2 = t + .46;                           /* монета ушла в прорезь */
-        tone(t2, 330, .22, .75, 'sine', 140);       /* глухой стук корпуса */
-        tone(t2, 700, .16, .30, 'triangle', 300);
-        clink(t2 + .06); clink(t2 + .17);           /* звон монет внутри */
-      } catch (e) {}
-    }
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
     function measure() {
       var sy = W.scrollY || H.scrollTop, vh = W.innerHeight, list = [];
@@ -248,7 +196,7 @@
       /* прыжок в сейф: после приземления на крышку монетка по времени уходит в прорезь и пропадает, сейф вздрагивает */
       var sfe = a.safe ? D.querySelector('.safe') : null;
       if (a.safe && s > a.ws) {
-        if (!landed) { landed = true; landT = performance.now(); coinSound(); }
+        if (!landed) { landed = true; landT = performance.now(); }
         var dp = clamp((performance.now() - landT) / 560, 0, 1), de = dp * dp * (3 - 2 * dp);
         var drop = de * (2 * r + 8);
         yv += drop; deg = 0; sx = 1; x = a.xe;
@@ -259,7 +207,7 @@
           if (sfe) sfe.classList.add('got');
         }
       } else if (landed) {
-        landed = false; coin.style.opacity = ''; coin.style.clipPath = ''; pendingT = 0; showHint(false);
+        landed = false; coin.style.opacity = ''; coin.style.clipPath = '';
         var so = D.querySelector('.safe'); if (so) so.classList.remove('got');
       }
       coin.style.setProperty('--g', g.toFixed(3)); coin.style.setProperty('--gl', gl.toFixed(3)); coin.style.setProperty('--sp', sp.toFixed(3));
@@ -273,6 +221,49 @@
     if (D.fonts && D.fonts.ready) D.fonts.ready.then(measure);
     if ('ResizeObserver' in W) new ResizeObserver(function () { clearTimeout(measure.t); measure.t = setTimeout(measure, 120); }).observe(D.body);
     measure();
+  })();
+
+  /* мини-квиз: три вопроса, в конце готовое сообщение для Telegram */
+  (function () {
+    var q = D.getElementById('quiz'); if (!q) return;
+    var steps = $$('.qz-step', q), res = q.querySelector('.qz-res'), nEl = q.querySelector('.qz-n b'), bar = q.querySelector('.qz-bar i');
+    var back = q.querySelector('.qz-back'), msgEl = q.querySelector('.qz-msg'), tg = q.querySelector('.qz-tg'), copy = q.querySelector('.qz-copy');
+    var ans = [], cur = 0, msg = '';
+    copy.textContent = 'Скопировать сообщение';
+    function show(k) {
+      cur = k;
+      steps.forEach(function (s, j) { s.classList.toggle('on', j === k); });
+      res.hidden = true; nEl.textContent = k + 1; bar.style.width = (k / 3 * 100) + '%';
+      back.hidden = k === 0;
+    }
+    function finish() {
+      steps.forEach(function (s) { s.classList.toggle('on', false); });
+      msg = 'Здравствуйте, Виталий! Посмотрел ваше КП. Моя ниша: ' + ans[0] + '. ' + ans[1].charAt(0).toUpperCase() + ans[1].slice(1) + '. Хочу ' + ans[2] + '. Давайте обсудим запуск.';
+      msgEl.textContent = msg;
+      tg.href = q.getAttribute('data-tg') + '?text=' + encodeURIComponent(msg);
+      bar.style.width = '100%'; res.hidden = false; back.hidden = false;
+      copy.textContent = 'Скопировать сообщение';
+    }
+    steps.forEach(function (s, k) {
+      $$('.qz-o', s).forEach(function (b) {
+        b.addEventListener('click', function () {
+          ans[k] = b.getAttribute('data-v');
+          $$('.qz-o', s).forEach(function (o) { o.classList.toggle('sel', o === b); });
+          if (k < steps.length - 1) setTimeout(function () { show(k + 1); }, 220); else setTimeout(finish, 220);
+        });
+      });
+    });
+    back.addEventListener('click', function () { if (!res.hidden) show(steps.length - 1); else show(Math.max(0, cur - 1)); });
+    function toClip(t) {
+      try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t); } catch (e) {}
+      return Promise.reject();
+    }
+    /* при переходе в Telegram сообщение копируется в буфер: если оно не подставится само, его можно вставить */
+    tg.addEventListener('click', function () { toClip(msg).catch(function () {}); });
+    copy.addEventListener('click', function () {
+      toClip(msg).then(function () { copy.textContent = 'Скопировано'; }, function () { copy.textContent = 'Выделите текст выше и скопируйте'; });
+      setTimeout(function () { copy.textContent = 'Скопировать сообщение'; }, 2200);
+    });
   })();
 
   /* правая навигация-точки: одна точка на каждый раздел, активная подсвечена, по точке можно перейти.

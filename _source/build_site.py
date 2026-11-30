@@ -110,9 +110,18 @@ def romi_pct(c):
     return round((r - sp) * 100 / sp)
 
 
-def romi_range(c):
+def cnt(v, suf=''):
+    """число, которое «накручивается» от нуля при появлении (скрипт читает data-to / data-suf)"""
+    return '<span class="cnt" data-to="%d"%s>%s%s</span>' % (v, ' data-suf="%s"' % suf if suf else '', money(v), suf)
+
+
+def rng(lo, hi, suf='%'):
+    return cnt(lo) + '–' + cnt(hi, suf)
+
+
+def romi_range_v(c):
     lo, hi, sp, month = RANGE[c['id']]
-    return '%s–%s%%' % (money(round((lo - sp) * 100 / sp)), money(round((hi - sp) * 100 / sp)))
+    return round((lo - sp) * 100 / sp), round((hi - sp) * 100 / sp)
 
 
 def roi_pct(c):
@@ -123,39 +132,60 @@ def roi_pct(c):
     return round((r - sp) * 100 / sp)
 
 
-def roi_range(c):
+def roi_range_v(c):
     lo, hi = RANGE[c['id']][0], RANGE[c['id']][1]
     sp = RANGE_TOTAL[c['id']]
-    return '%s–%s%%' % (money(round((lo - sp) * 100 / sp)), money(round((hi - sp) * 100 / sp)))
+    return round((lo - sp) * 100 / sp), round((hi - sp) * 100 / sp)
 
 
 def romi_card(c):
     if c['id'] in RANGE:
-        return '<em class="romi">ROMI <b>%s</b><br>ROI <b>%s</b></em>' % (romi_range(c), roi_range(c))
+        return '<em class="romi">ROMI <b>%s</b><br>ROI <b>%s</b></em>' % (rng(*romi_range_v(c)), rng(*roi_range_v(c)))
     if c['id'] in FREE:
         return '<em class="romi">ROMI и ROI <b>без вложений</b></em>'
     v, w = romi_pct(c), roi_pct(c)
     if v is None:
         return ''
     if w == v:
-        return '<em class="romi">ROMI = ROI <b>%s%%</b></em>' % money(v)
-    return '<em class="romi">ROMI <b>%s%%</b><br>ROI <b>%s%%</b></em>' % (money(v), money(w))
+        return '<em class="romi">ROMI = ROI <b>%s</b></em>' % cnt(v, '%')
+    return '<em class="romi">ROMI <b>%s</b><br>ROI <b>%s</b></em>' % (cnt(v, '%'), cnt(w, '%'))
 
 
 def romi_case(c):
     if c['id'] in RANGE:
         return ('<div class="reach"><small>ROMI за 2 месяца</small><b>%s</b><span class="rn">реклама %s ₽ в месяц</span></div>'
                 '<div class="reach"><small>ROI за 2 месяца</small><b>%s</b><span class="rn">все расходы %s ₽ за цикл</span></div>') % (
-            romi_range(c), money(RANGE[c['id']][3]), roi_range(c), money(RANGE_TOTAL[c['id']]))
+            rng(*romi_range_v(c)), money(RANGE[c['id']][3]), rng(*roi_range_v(c)), money(RANGE_TOTAL[c['id']]))
     if c['id'] in FREE:
         return '<div class="reach"><small>ROMI и ROI</small><b>Без вложений</b><span class="rn">без рекламного бюджета</span></div>'
     v, w = romi_pct(c), roi_pct(c)
     if v is None:
         return ''
     if w == v:
-        return '<div class="reach"><small>ROMI = ROI</small><b>%s%%</b><span class="rn">все расходы %s ₽</span></div>' % (money(v), money(TOTAL[c['id']]))
-    return ('<div class="reach"><small>ROMI</small><b>%s%%</b><span class="rn">реклама %s ₽</span></div>'
-            '<div class="reach"><small>ROI</small><b>%s%%</b><span class="rn">все расходы %s ₽</span></div>') % (money(v), money(AD[c['id']]), money(w), money(TOTAL[c['id']]))
+        return '<div class="reach"><small>ROMI = ROI</small><b>%s</b><span class="rn">все расходы %s ₽</span></div>' % (cnt(v, '%'), money(TOTAL[c['id']]))
+    return ('<div class="reach"><small>ROMI</small><b>%s</b><span class="rn">реклама %s ₽</span></div>'
+            '<div class="reach"><small>ROI</small><b>%s</b><span class="rn">все расходы %s ₽</span></div>') % (cnt(v, '%'), money(AD[c['id']]), cnt(w, '%'), money(TOTAL[c['id']]))
+
+
+def payback(c):
+    """две полосы: сколько вложено и сколько вернулось (длина считается от выручки)"""
+    cid = c['id']
+    if cid in RANGE:
+        lo, hi = RANGE[cid][0], RANGE[cid][1]
+        spend, rev_txt = RANGE_TOTAL[cid], '2–3 млн ₽'
+        w_in = max(spend / hi * 100, 1.4)
+        out = '<i class="pb-fill pb-out rng" style="--w:100%%"><u style="--w:%.1f%%"></u></i>' % (lo / hi * 100)
+        in_txt = '%s ₽ за цикл' % money(spend)
+    else:
+        rev, spend = c.get('sum'), TOTAL.get(cid)
+        if not rev or not spend:
+            return ''
+        w_in = max(spend / rev * 100, 1.4)
+        out = '<i class="pb-fill pb-out" style="--w:100%"></i>'
+        rev_txt, in_txt = '%s ₽' % money(rev), '%s ₽' % money(spend)
+    return ('<div class="payback" data-a="up" style="--d:.35s">'
+            '<div class="pb-row"><span class="pb-l">Вложено</span><div class="pb-bar"><i class="pb-fill pb-in" style="--w:%.1f%%"></i></div><b class="pb-v">%s</b></div>'
+            '<div class="pb-row"><span class="pb-l">Вернулось</span><div class="pb-bar">%s</div><b class="pb-v">%s</b></div></div>') % (w_in, in_txt, out, rev_txt)
 
 
 # маленький золотой сейф со стопками таких же монет; в прорезь на крышке падает монетка (см. site.js)
@@ -267,6 +297,7 @@ for c in cases:
         metric = '<div class="num t">%s</div>' % c['sumtxt_big'].replace('₽', '<i>₽</i>')
     reach = '<div class="reach"><small>Охваты</small><b>%s</b></div>' % money(c['reach']) if c.get('reach') else ''
     reach += romi_case(c)
+    pbk = payback(c)
     sub = '<div class="cap sumsub" %s>%s</div>' % (a('up', .3), esc(c['sumsub'])) if c.get('sumsub') else ''
     links = ''
     if c.get('href'):
@@ -302,6 +333,7 @@ for c in cases:
     <div class="kicker"><b>Кейс {num}</b> · {esc(c['tag'])}</div>
     {hd(c['lines'], 'l', .05)}
     <div class="metric" {a('up', .2)}><div><small>{esc(c['sumlabel'])}</small>{metric}</div>{reach}</div>
+    {pbk}
     {sub}{links}
   </div>
   <div class="cr">{right}</div>
@@ -405,6 +437,37 @@ section('audit', 'Начало работы', f'''
   <div class="card" {a('up', .3)}><small>04</small><h3>План</h3><p>Составляем общий план прогрева.</p></div>
 </div>''', 'audit', '50%', '70%')
 
+def _opts(items):
+    return ''.join('<button type="button" class="qz-o" data-v="%s">%s</button>' % (v, l) for l, v in items)
+
+
+QZ_NICHE = [('Психология', 'психология'), ('Красота и медицина', 'красота и медицина'), ('Фото и видео', 'фото и видео'),
+            ('Бизнес и маркетинг', 'бизнес и маркетинг'), ('Другая ниша', 'другая ниша')]
+QZ_REACH = [('До 1 000', 'охват в сторис до 1 000'), ('1–10 тысяч', 'охват в сторис 1–10 тысяч'), ('10–100 тысяч', 'охват в сторис 10–100 тысяч'),
+            ('100 тысяч и больше', 'охват в сторис больше 100 тысяч'), ('Проект с нуля', 'проект с нуля, аудитории пока нет')]
+QZ_GOAL = [('Первый запуск', 'сделать первый запуск'), ('Поднять чек и выручку', 'поднять чек и выручку'),
+           ('Выстроить систему и отдел продаж', 'выстроить систему запусков и отдел продаж'), ('Передать запуски команде', 'передать запуски команде')]
+section('quizsec', 'Мини-квиз', f'''
+<div class="kicker"><b>Мини-квиз</b> · 3 вопроса</div>
+<div style="margin-top:14px">{hd(['Подойдёт ли', '<em>вам запуск?</em>'], 'l')}</div>
+<p class="lead" {a('up', .2)}>Ответьте на три вопроса, и я соберу для вас сообщение, которое останется отправить мне в Telegram.</p>
+<div class="qz card" id="quiz" data-tg="{TG}" {a('up', .3)}>
+  <div class="qz-top"><span class="qz-n">Вопрос <b>1</b> из 3</span><div class="qz-bar"><i></i></div></div>
+  <div class="qz-step on"><h3>Какая у вас ниша?</h3><div class="qz-opts">{_opts(QZ_NICHE)}</div></div>
+  <div class="qz-step"><h3>Какой у вас охват в сторис?</h3><div class="qz-opts">{_opts(QZ_REACH)}</div></div>
+  <div class="qz-step"><h3>Чего вы хотите?</h3><div class="qz-opts">{_opts(QZ_GOAL)}</div></div>
+  <div class="qz-res" hidden>
+    <h3>Готово! Вот ваше сообщение</h3>
+    <p class="qz-msg"></p>
+    <div class="qz-act">
+      <a class="go qz-tg" href="{TG}" target="_blank" rel="noopener noreferrer">Отправить в Telegram</a>
+      <button type="button" class="lk qz-copy">Скопировать сообщение</button>
+    </div>
+    <p class="qz-note">Если сообщение не подставилось само, вставьте скопированный текст в чат.</p>
+  </div>
+  <button type="button" class="qz-back" hidden>← назад</button>
+</div>''', 'quizs', '50%', '60%')
+
 section('contact', 'Контакты', f'''
 <div class="fin">
   <div class="kicker"><b>Контакты</b></div>
@@ -413,8 +476,7 @@ section('contact', 'Контакты', f'''
   <div class="row" {a('up', .4)}>{link(TG, 'Связаться со мной', 'go')}<p>@vitalijlugovoj в Telegram</p></div>
   <div class="soc" {a('up', .5)}>{link(CHANNEL, 'Канал про запуски')}{link(REVIEWS, 'Отзывы')}</div>
 </div>
-{SAFE}
-<div class="snd-hint" aria-hidden="true">нажмите на страницу, чтобы услышать звон монеты</div>''', 'final', '30%', '70%')
+{SAFE}''', 'final', '30%', '70%')
 
 css = open(B + '/site.css', encoding='utf8').read()
 fonts = open(OUT + '/assets/fonts/fonts.css', encoding='utf8').read()
