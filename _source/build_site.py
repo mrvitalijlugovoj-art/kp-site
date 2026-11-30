@@ -232,15 +232,32 @@ def section(sid, title, body, cls='', gx='50%', gy='60%', bignum=None):
         cls, sid, n, esc(title), gx, gy, f, big, body))
 
 
+# колонки цифр на фоне обложки: реальные цифры с этого же сайта, едва заметные, медленно ползут вверх
+import random as _rnd
+_pool = ['+9 900%', '+6 567%', '+5 400%', '+2 900%', '+2 633%', '+1 764%', '18 000 000 ₽', '4 100 000 ₽', '3 300 000 ₽', '2 200 000 ₽', '150+ МЛН ₽', '18 МЛН ₽']
+_rg = _rnd.Random(5)
+_xs = [2, 13, 24, 36, 51, 63, 75, 87]
+_cols = ''
+for _i, _x in enumerate(_xs):
+    _items = _pool[:]
+    _rg.shuffle(_items)
+    _items = _items * 2
+    _hot = ' hot' if _i in (1, 4, 6) else ''
+    _html = ''.join('<div>%s</div>' % t for t in _items)
+    _cols += '<div class="nc%s" style="--x:%d%%;--d:%ds;--s:-%ds"><div class="nci">%s</div></div>' % (_hot, _x, 78 + _i * 9, _rg.randint(5, 70), _html + _html)
+CNUM = '<div class="cnum" aria-hidden="true">%s</div>' % _cols
+
 # ---------------------------------------------------------------- ОБЛОЖКА
 counter[0] += 1
 secs.append(f'''<header class="cover" id="top" data-num="01" data-title="Обложка">
+{CNUM}
 <div class="strip"><span>@lugovoy.vitaliy</span><span>Запуски онлайн-школ · Москва</span></div>
 <div class="cstage">
 <h1 class="mast"><span class="ln"><i>Коммерческое</i></span><span class="ln"><i>предложение</i></span></h1>
 <p class="sub" {a('up', .35)}>по запускам от Виталия Лугового</p>
-<img class="fig" src="assets/img/portrait.png" width="541" height="950" alt="Виталий Луговой" {a('z', .25)}>
-<img class="fig blink" src="assets/img/portrait_blink.png" width="541" height="950" alt="" aria-hidden="true" decoding="async" fetchpriority="low">
+<div class="figbox" {a('z', .25)}>
+<img class="fig" src="assets/img/portrait.png" width="541" height="950" alt="Виталий Луговой">
+</div>
 <div class="left">
   <p class="motto" {a('up', .5)}>Помогаю экспертам делать миллионные запуски</p>
   <p {a('up', .62)}>Берусь за запуск под ключ: от анализа аудитории и&nbsp;распаковки до прогрева, вебинара и&nbsp;продаж.</p>

@@ -120,7 +120,8 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 .cover .mast .ln:nth-child(2)>i{animation-delay:.24s}
 @keyframes mastUp{from{transform:translateY(105%)}to{transform:none}}
 .cover .sub{position:absolute;z-index:3;right:calc(var(--u)*80);top:calc(var(--u)*566);font:900 calc(var(--u)*50)/1 var(--cond);text-transform:uppercase;letter-spacing:.01em;text-align:right}
-.cover .fig{position:absolute;z-index:2;left:50%;bottom:0;height:calc(var(--u)*820);width:auto;translate:-50% 0;display:block;max-width:none}
+.cover .figbox{position:absolute;z-index:2;left:50%;bottom:0;height:calc(var(--u)*820);aspect-ratio:541/950;translate:-50% 0}
+.cover .figbox .fig{position:absolute;left:0;top:0;width:100%;height:100%;display:block;max-width:none}
 .cover .left,.cover .right{position:absolute;z-index:3;bottom:calc(var(--u)*50)}
 .cover .left{left:calc(var(--u)*80);width:calc(var(--u)*520)}
 .cover .right{right:calc(var(--u)*80);width:calc(var(--u)*470)}
@@ -140,7 +141,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
   .cover .strip{position:relative;left:auto;right:auto;top:auto;height:var(--strip);margin:38px var(--pad) 0;order:1;font-size:11.5px;letter-spacing:.02em}
   .cover .mast{position:relative;top:auto;order:2;margin-top:14px;font-size:17.6vw}
   .cover .sub{position:relative;right:auto;top:auto;order:3;text-align:center;font-size:clamp(22px,6.4vw,34px);margin:8px var(--pad) 0}
-  .cover .fig{position:relative;left:auto;bottom:auto;translate:none;order:4;height:112vw;margin:2vw auto 0;max-width:100%;object-fit:contain}
+  .cover .figbox{position:relative;left:auto;bottom:auto;translate:none;order:4;height:112vw;margin:2vw auto 0}
   .cover .go{position:relative;left:auto;bottom:auto;translate:none;order:5;display:block;text-align:center;margin:-40px var(--pad) 0;font-size:30px;padding:20px 12px 18px}
   .cover .left,.cover .right{position:relative;left:auto;right:auto;bottom:auto;width:auto;margin:30px var(--pad) 0}
   .cover .left,.cover .right{display:none}
@@ -327,12 +328,12 @@ a:hover .play{transform:scale(1.08)}
 
 /* параллакс обложки: --p (прокрутка в px) выставляет JS; слово отстаёт от страницы, фото чуть обгоняет, колонки слегка отстают */
 .cover .mast{transform:translate3d(0,calc(var(--p,0)*.3px),0);will-change:transform}
-.cover .fig{translate:-50% calc(var(--p,0)*-.07px);will-change:transform}
+.cover .figbox{translate:-50% calc(var(--p,0)*-.07px);will-change:transform}
 .cover .left{translate:0 calc(var(--p,0)*.14px)}
 .cover .right,.cover .sub{translate:0 calc(var(--p,0)*.3px)}
-@media(max-width:900px){.cover .fig{translate:0 calc(var(--p,0)*-.05px)}.cover .mast{transform:translate3d(0,calc(var(--p,0)*.2px),0)}.cover .sub{translate:0 calc(var(--p,0)*.2px)}}
-@media(prefers-reduced-motion:reduce){.cover .mast,.cover .fig,.cover .left,.cover .right,.cover .sub{transform:none;translate:none}}
-@media(prefers-reduced-motion:reduce) and (min-width:901px){.cover .fig{translate:-50% 0}}
+@media(max-width:900px){.cover .figbox{translate:0 calc(var(--p,0)*-.05px)}.cover .mast{transform:translate3d(0,calc(var(--p,0)*.2px),0)}.cover .sub{translate:0 calc(var(--p,0)*.2px)}}
+@media(prefers-reduced-motion:reduce){.cover .mast,.cover .figbox,.cover .left,.cover .right,.cover .sub{transform:none;translate:none}}
+@media(prefers-reduced-motion:reduce) and (min-width:901px){.cover .figbox{translate:-50% 0}}
 /* маленький золотой сейф в последнем блоке: монетка падает в прорезь на крышке */
 .safe{display:block;width:clamp(112px,10.5vw,176px);height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));transition:filter .6s}
 .final .safe{position:absolute;right:var(--pad);bottom:clamp(36px,5vw,90px)}
@@ -412,11 +413,14 @@ a:hover .play{transform:scale(1.08)}
 .qz-note{margin-top:16px;color:var(--mute);font-size:clamp(12px,.9vw,16px)}
 @media(max-width:600px){.qz-act .go{display:block;width:100%;text-align:center}}
 @media print{.qz{display:none}}
-
-
-/* моргание: поверх портрета лежит та же картинка с закрытыми глазами и на мгновение проявляется */
-.cover .fig.blink{pointer-events:none;opacity:0;animation:blink 6.3s ease-in-out 3.4s infinite}
-@keyframes blink{0%,91%,100%{opacity:0}92.4%,94.2%{opacity:1}95.6%{opacity:0}97.2%{opacity:0}97.9%{opacity:1}98.7%{opacity:0}}
-@media(max-width:900px){.cover .fig.blink{margin:-112vw auto 0}}
-@media(prefers-reduced-motion:reduce){.cover .fig.blink{display:none}}
-@media print{.cover .fig.blink{display:none}}
+/* колонки цифр на фоне: едва заметны, медленно ползут вверх (биржевая лента) */
+.cover .cnum{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 4%,#000 22%,#000 46%,transparent 66%);mask-image:linear-gradient(180deg,transparent 4%,#000 22%,#000 46%,transparent 66%)}
+.cover .nc{position:absolute;left:var(--x);top:0;font:900 clamp(22px,2.3vw,40px)/1 var(--cond);color:rgba(255,255,255,.065);white-space:nowrap}
+.cover .nc.hot{color:rgba(242,69,28,.14)}
+.cover .nci{animation:cnumUp var(--d) linear var(--s) infinite;will-change:transform}
+.cover .nci>div{padding:.9em 0}
+@keyframes cnumUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@media(max-width:900px){.cover .nc{font-size:20px}.cover .nc:nth-child(n+5){display:none}.cover .nc:nth-child(1){left:3%}.cover .nc:nth-child(2){left:28%}.cover .nc:nth-child(3){left:53%}.cover .nc:nth-child(4){left:78%}}
+@media(prefers-reduced-motion:reduce){.cover .nci{animation:none}}
+@media print{.cover .cnum{display:none}}
