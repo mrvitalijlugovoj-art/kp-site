@@ -239,6 +239,7 @@ def section(sid, title, body, cls='', gx='50%', gy='60%', bignum=None):
 # ---------------------------------------------------------------- ОБЛОЖКА
 counter[0] += 1
 secs.append(f'''<header class="cover" id="top" data-num="01" data-title="Обложка">
+<div class="cbg" aria-hidden="true"></div>
 <div class="strip"><span>@lugovoy.vitaliy</span><span>Запуски онлайн-школ · Москва</span></div>
 <div class="cstage">
 <h1 class="mast"><span class="ln"><i>Коммерческое</i></span><span class="ln"><i>предложение</i></span></h1>

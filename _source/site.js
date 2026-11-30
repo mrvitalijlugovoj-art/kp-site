@@ -223,6 +223,41 @@
     measure();
   })();
 
+  /* 3D-фон обложки (Spline): только на компьютере с мышью, подгружается после загрузки страницы,
+     когда обложка уходит из экрана, сцена выгружается, чтобы не грузить видеокарту */
+  (function () {
+    var host = D.querySelector('.cover .cbg');
+    if (!host || reduce) return;
+    if (!W.matchMedia('(min-width:901px) and (hover:hover)').matches) return;
+    var SRC = 'https://unpkg.com/@splinetool/viewer@2.0.151/build/spline-viewer.js';
+    var SCENE = 'https://prod.spline.design/Slk6b8kz3LRlKiyk/scene.splinecode';
+    try { var gl = D.createElement('canvas'); if (!(gl.getContext('webgl2') || gl.getContext('webgl'))) return; } catch (e) { return; }
+    var viewer = null, lib = null, shown = true, fade = 0;
+    function mount() {
+      if (viewer || !shown) return;
+      viewer = D.createElement('spline-viewer');
+      viewer.setAttribute('url', SCENE);
+      viewer.setAttribute('loading-anim-type', 'none');
+      viewer.setAttribute('events-target', 'global');
+      host.appendChild(viewer);
+      clearTimeout(fade); fade = setTimeout(function () { if (viewer) host.classList.add('on'); }, 1500);
+    }
+    function unmount() {
+      clearTimeout(fade); host.classList.remove('on');
+      if (viewer) { viewer.remove(); viewer = null; }
+    }
+    function start() {
+      lib = import(SRC).then(function () { return customElements.whenDefined('spline-viewer'); }).catch(function () { return null; });
+      lib.then(function (ok) { if (ok === null) return; if (shown) mount(); });
+      if (hasIO) new IntersectionObserver(function (es) {
+        shown = es[0].isIntersecting;
+        if (shown) lib.then(function (ok) { if (ok !== null) mount(); }); else unmount();
+      }, { rootMargin: '200px 0px' }).observe(D.querySelector('.cover'));
+    }
+    var idle = W.requestIdleCallback || function (f) { setTimeout(f, 400); };
+    if (D.readyState === 'complete') idle(start); else W.addEventListener('load', function () { idle(start); });
+  })();
+
   /* мини-квиз: три вопроса, в конце готовое сообщение для Telegram */
   (function () {
     var q = D.getElementById('quiz'); if (!q) return;
