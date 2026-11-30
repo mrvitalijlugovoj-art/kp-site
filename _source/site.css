@@ -364,7 +364,7 @@ a:hover .play{transform:scale(1.08)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* правая навигация-точки */
 .dots{position:fixed;right:clamp(8px,1.3vw,22px);top:50%;transform:translate(10px,-50%);z-index:93;display:flex;flex-direction:column;gap:3px;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s var(--ease)}
-.dots.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.dots.on.live{opacity:1;transform:translate(0,-50%);pointer-events:auto}
 .dot{position:relative;display:flex;align-items:center;justify-content:center;width:20px;height:13px}
 .dot i{display:block;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.34);transition:transform .25s var(--ease),background .25s,box-shadow .25s}
 .dot:hover i,.dot:focus-visible i{background:#fff;transform:scale(1.5)}

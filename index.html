@@ -397,7 +397,7 @@ a:hover .play{transform:scale(1.08)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* правая навигация-точки */
 .dots{position:fixed;right:clamp(8px,1.3vw,22px);top:50%;transform:translate(10px,-50%);z-index:93;display:flex;flex-direction:column;gap:3px;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s var(--ease)}
-.dots.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.dots.on.live{opacity:1;transform:translate(0,-50%);pointer-events:auto}
 .dot{position:relative;display:flex;align-items:center;justify-content:center;width:20px;height:13px}
 .dot i{display:block;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.34);transition:transform .25s var(--ease),background .25s,box-shadow .25s}
 .dot:hover i,.dot:focus-visible i{background:#fff;transform:scale(1.5)}
@@ -997,7 +997,14 @@ a:hover .play{transform:scale(1.08)}
     measure();
   })();
 
-  /* правая навигация-точки: одна точка на каждый раздел, активная подсвечена, по точке можно перейти */
+  /* правая навигация-точки: одна точка на каждый раздел, активная подсвечена, по точке можно перейти.
+     Появляются только во время прокрутки и гаснут через секунду после остановки; пока мышь на них, остаются */
+  var dotsT = 0, dotsHover = false;
+  function dotsShow() {
+    if (!dotsNav) return;
+    dotsNav.classList.add('live'); clearTimeout(dotsT);
+    dotsT = setTimeout(function () { if (!dotsHover) dotsNav.classList.remove('live'); }, 1300);
+  }
   var dotsNav = (function () {
     var secs = $$('[data-num]');
     if (secs.length < 3) return null;
@@ -1011,6 +1018,10 @@ a:hover .play{transform:scale(1.08)}
       return a;
     });
     D.body.appendChild(nav);
+    nav.addEventListener('mouseenter', function () { dotsHover = true; clearTimeout(dotsT); });
+    nav.addEventListener('mouseleave', function () { dotsHover = false; dotsShow(); });
+    nav.addEventListener('focusin', function () { dotsHover = true; clearTimeout(dotsT); });
+    nav.addEventListener('focusout', function () { dotsHover = false; dotsShow(); });
     if (hasIO) {
       var dio = new IntersectionObserver(function (es) {
         es.forEach(function (e) {
@@ -1035,7 +1046,7 @@ a:hover .play{transform:scale(1.08)}
     if (!reduce && y < cover.offsetHeight + 120) cover.style.setProperty('--p', Math.max(0, y).toFixed(1));
     var pastCover = y > cover.offsetHeight * .6;
     vf.classList.toggle('on', pastCover);
-    if (dotsNav) dotsNav.classList.toggle('on', pastCover);
+    if (dotsNav) { dotsNav.classList.toggle('on', pastCover); if (pastCover) dotsShow(); }
     var finTop = fin ? fin.getBoundingClientRect().top : 9e9;
     stick.classList.toggle('on', y > vh * .8 && finTop > vh * .3);
     if (!reduce) bigs.forEach(function (n) {

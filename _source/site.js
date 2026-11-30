@@ -275,7 +275,14 @@
     measure();
   })();
 
-  /* правая навигация-точки: одна точка на каждый раздел, активная подсвечена, по точке можно перейти */
+  /* правая навигация-точки: одна точка на каждый раздел, активная подсвечена, по точке можно перейти.
+     Появляются только во время прокрутки и гаснут через секунду после остановки; пока мышь на них, остаются */
+  var dotsT = 0, dotsHover = false;
+  function dotsShow() {
+    if (!dotsNav) return;
+    dotsNav.classList.add('live'); clearTimeout(dotsT);
+    dotsT = setTimeout(function () { if (!dotsHover) dotsNav.classList.remove('live'); }, 1300);
+  }
   var dotsNav = (function () {
     var secs = $$('[data-num]');
     if (secs.length < 3) return null;
@@ -289,6 +296,10 @@
       return a;
     });
     D.body.appendChild(nav);
+    nav.addEventListener('mouseenter', function () { dotsHover = true; clearTimeout(dotsT); });
+    nav.addEventListener('mouseleave', function () { dotsHover = false; dotsShow(); });
+    nav.addEventListener('focusin', function () { dotsHover = true; clearTimeout(dotsT); });
+    nav.addEventListener('focusout', function () { dotsHover = false; dotsShow(); });
     if (hasIO) {
       var dio = new IntersectionObserver(function (es) {
         es.forEach(function (e) {
@@ -313,7 +324,7 @@
     if (!reduce && y < cover.offsetHeight + 120) cover.style.setProperty('--p', Math.max(0, y).toFixed(1));
     var pastCover = y > cover.offsetHeight * .6;
     vf.classList.toggle('on', pastCover);
-    if (dotsNav) dotsNav.classList.toggle('on', pastCover);
+    if (dotsNav) { dotsNav.classList.toggle('on', pastCover); if (pastCover) dotsShow(); }
     var finTop = fin ? fin.getBoundingClientRect().top : 9e9;
     stick.classList.toggle('on', y > vh * .8 && finTop > vh * .3);
     if (!reduce) bigs.forEach(function (n) {
