@@ -116,8 +116,9 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 .cover .mast span{display:block}
 /* слово поднимается из-под маски построчно: чистая CSS-анимация, без JS и clip-path */
 .cover .mast .ln{overflow:hidden;padding:.12em 0 .06em;margin:-.12em 0 -.06em}
-.cover .mast .ln>i{display:block;font-style:normal;animation:mastUp 1.15s var(--ease) .1s both}
-.cover .mast .ln:nth-child(2)>i{animation-delay:.24s}
+.cover .mast .ln>i{display:block;font-style:normal;animation:mastUp 1.15s var(--ease) .1s both,shine 9s linear 3.6s infinite;
+  background:linear-gradient(100deg,#fff 0%,#fff 42%,#ffd27a 50%,#fff 58%,#fff 100%) 90% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover .mast .ln:nth-child(2)>i{animation-delay:.24s,3.85s}
 @keyframes mastUp{from{transform:translateY(105%)}to{transform:none}}
 .cover .sub{position:absolute;z-index:3;right:calc(var(--u)*80);top:calc(var(--u)*566);font:900 calc(var(--u)*50)/1 var(--cond);text-transform:uppercase;letter-spacing:.01em;text-align:right}
 .cover .figbox{position:absolute;z-index:2;left:50%;bottom:0;height:calc(var(--u)*820);aspect-ratio:541/950;translate:-50% 0}
@@ -424,3 +425,17 @@ a:hover .play{transform:scale(1.08)}
 @media(max-width:900px){.cover .nc{font-size:20px}.cover .nc:nth-child(n+5){display:none}.cover .nc:nth-child(1){left:3%}.cover .nc:nth-child(2){left:28%}.cover .nc:nth-child(3){left:53%}.cover .nc:nth-child(4){left:78%}}
 @media(prefers-reduced-motion:reduce){.cover .nci{animation:none}}
 @media print{.cover .cnum{display:none}}
+
+/* блик по заголовку: раз в 9 секунд по слову скользит тёплая полоса света, остальное время слово обычное */
+@keyframes shine{0%{background-position:90% 0}12%,100%{background-position:10% 0}}
+@media(prefers-reduced-motion:reduce){.cover .mast .ln>i{background:none;color:#fff;-webkit-background-clip:border-box;background-clip:border-box}}
+
+/* золотая пыль: крупные мягкие частицы и мелкие чёткие, плывут вверх и в стороны */
+.cover .dust{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.cover .dust i{position:absolute;display:block;border-radius:50%;opacity:0;animation:dustUp var(--d) linear var(--s) infinite;will-change:transform,opacity}
+.cover .dust .ps{background:rgb(255,214,130);box-shadow:0 0 6px rgba(255,190,90,.8)}
+.cover .dust .pb{background:radial-gradient(circle,rgba(255,214,130,.9) 0,rgba(255,170,70,.45) 38%,rgba(255,150,60,0) 70%)}
+@keyframes dustUp{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:var(--a)}85%{opacity:var(--a)}100%{transform:translate3d(var(--dx),var(--dy),0);opacity:0}}
+@media(max-width:900px){.cover .dust i:nth-child(n+21){display:none}}
+@media(prefers-reduced-motion:reduce){.cover .dust{display:none}}
+@media print{.cover .dust{display:none}}
