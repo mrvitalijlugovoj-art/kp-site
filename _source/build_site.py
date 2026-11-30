@@ -413,8 +413,7 @@ section('contact', 'Контакты', f'''
   <div class="row" {a('up', .4)}>{link(TG, 'Связаться со мной', 'go')}<p>@vitalijlugovoj в Telegram</p></div>
   <div class="soc" {a('up', .5)}>{link(CHANNEL, 'Канал про запуски')}{link(REVIEWS, 'Отзывы')}</div>
 </div>
-{SAFE}
-<button class="snd" type="button" aria-pressed="true">включить звук</button>''', 'final', '30%', '70%')
+{SAFE}''', 'final', '30%', '70%')
 
 css = open(B + '/site.css', encoding='utf8').read()
 fonts = open(OUT + '/assets/fonts/fonts.css', encoding='utf8').read()

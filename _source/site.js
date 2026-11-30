@@ -121,8 +121,7 @@
 
     /* звук: монетка стукается о крышку и падает в сейф. Он синтезируется на лету, звуковых файлов нет.
        Браузеры разрешают звук только после касания страницы (клик, тап, клавиша), до этого монетка падает молча */
-    var actx = null, master = null, muted = false, snd = D.querySelector('.snd');
-    function setLabel() { if (snd) { snd.textContent = muted ? 'звук выкл' : (actx && actx.state === 'running' ? 'звук вкл' : 'включить звук'); snd.setAttribute('aria-pressed', String(!muted)); } }
+    var actx = null, master = null;
     function unlock() {
       try {
         if (!actx) {
@@ -130,10 +129,10 @@
           actx = new AC();
           /* компрессор не даёт звуку хрипеть, когда несколько тонов звучат вместе */
           var cmp = actx.createDynamicsCompressor(); cmp.threshold.value = -14; cmp.ratio.value = 6;
-          master = actx.createGain(); master.gain.value = .6; master.connect(cmp); cmp.connect(actx.destination);
+          master = actx.createGain(); master.gain.value = .42; master.connect(cmp); cmp.connect(actx.destination);
         }
         var p = actx.state === 'suspended' ? actx.resume() : Promise.resolve();
-        return p.then(setLabel, setLabel);
+        return p;
       } catch (e) { return Promise.resolve(); }
     }
     ['pointerdown', 'mousedown', 'keydown', 'touchend', 'click'].forEach(function (ev) { W.addEventListener(ev, unlock, { passive: true }); });
@@ -152,7 +151,7 @@
     }
     function coinSound() {
       try {
-        if (muted || !actx || actx.state !== 'running') return;
+        if (!actx || actx.state !== 'running') return;
         var t = actx.currentTime + .02;
         clink(t);                                   /* удар монеты о крышку */
         var t2 = t + .46;                           /* монета ушла в прорезь */
@@ -161,14 +160,6 @@
         clink(t2 + .06); clink(t2 + .17);           /* звон монет внутри */
       } catch (e) {}
     }
-    if (snd) {
-      setLabel();
-      snd.addEventListener('click', function () {
-        muted = !muted; setLabel();
-        if (!muted) unlock().then(function () { if (actx && actx.state === 'running') clink(actx.currentTime + .02); });
-      });
-    }
-
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
     function measure() {
       var sy = W.scrollY || H.scrollTop, vh = W.innerHeight, list = [];
