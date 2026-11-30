@@ -198,6 +198,7 @@ SAFE = '''<svg class="safe" viewBox="0 0 170 132" role="img" aria-label="Зол�
 <defs>
 <linearGradient id="sgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe493"/><stop offset=".5" stop-color="#e5ad34"/><stop offset="1" stop-color="#9a6410"/></linearGradient>
 <linearGradient id="sgd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c850"/><stop offset="1" stop-color="#b9801c"/></linearGradient>
+<radialGradient id="sgi" cx=".5" cy=".64" r=".72"><stop offset="0" stop-color="#f2c250"/><stop offset=".5" stop-color="#7a5413"/><stop offset="1" stop-color="#1c1204"/></radialGradient>
 <radialGradient id="sgc" cx=".32" cy=".26" r=".95"><stop offset="0" stop-color="#fff6c2"/><stop offset=".35" stop-color="#f7cd4a"/><stop offset=".7" stop-color="#d49a1f"/><stop offset="1" stop-color="#8f5d0e"/></radialGradient>
 </defs>
 <ellipse cx="85" cy="125" rx="80" ry="4" fill="rgba(0,0,0,.35)"/>
@@ -205,11 +206,14 @@ SAFE = '''<svg class="safe" viewBox="0 0 170 132" role="img" aria-label="Зол�
 <rect x="10" y="17" width="100" height="97" rx="9" fill="url(#sgb)" stroke="#7a4f0a" stroke-width="2"/>
 <rect x="14" y="10" width="92" height="12" rx="5" fill="#f8d36a" stroke="#7a4f0a" stroke-width="2"/>
 <rect x="38" y="13" width="44" height="5" rx="2.5" fill="#2a1a05"/>
+<rect x="22" y="30" width="76" height="72" rx="6" fill="url(#sgi)" stroke="#7a4f0a" stroke-width="2"/>
+<rect x="30" y="82" width="28" height="12" rx="2" fill="url(#sgd)" stroke="#7a4f0a" stroke-width="1"/><rect x="61" y="82" width="28" height="12" rx="2" fill="url(#sgd)" stroke="#7a4f0a" stroke-width="1"/><rect x="45" y="69" width="28" height="12" rx="2" fill="url(#sgd)" stroke="#7a4f0a" stroke-width="1"/>
+<g class="door">
 <rect x="22" y="30" width="76" height="72" rx="6" fill="url(#sgd)" stroke="#7a4f0a" stroke-width="2"/>
 <rect x="28" y="36" width="64" height="60" rx="4" fill="none" stroke="#fff0b0" stroke-opacity=".5"/>
-<rect x="17" y="40" width="6" height="11" rx="2" fill="#7a4f0a"/><rect x="17" y="80" width="6" height="11" rx="2" fill="#7a4f0a"/>
 <g class="dial"><circle cx="60" cy="66" r="18" fill="#ebb73f" stroke="#7a4f0a" stroke-width="2"/>''' + _ticks + '''<circle cx="60" cy="66" r="10" fill="#c78a1e" stroke="#7a4f0a" stroke-width="1.5"/>
-<line x1="60" y1="66" x2="60" y2="57" stroke="#5a3905" stroke-width="2.4" stroke-linecap="round"/><line x1="60" y1="66" x2="67" y2="70" stroke="#5a3905" stroke-width="2.4" stroke-linecap="round"/><line x1="60" y1="66" x2="53" y2="70" stroke="#5a3905" stroke-width="2.4" stroke-linecap="round"/></g>
+<line x1="60" y1="66" x2="60" y2="57" stroke="#5a3905" stroke-width="2.4" stroke-linecap="round"/><line x1="60" y1="66" x2="67" y2="70" stroke="#5a3905" stroke-width="2.4" stroke-linecap="round"/><line x1="60" y1="66" x2="53" y2="70" stroke="#5a3905" stroke-width="2.4" stroke-linecap="round"/></g></g>
+<rect x="17" y="40" width="6" height="11" rx="2" fill="#7a4f0a"/><rect x="17" y="80" width="6" height="11" rx="2" fill="#7a4f0a"/>
 ''' + _stack(131, 118, 5) + _stack(153, 118, 3) + '''
 <ellipse cx="142" cy="120" rx="11" ry="3" fill="rgba(0,0,0,.25)"/>
 <g transform="rotate(-18 150 94)"><ellipse cx="150" cy="94" rx="10" ry="10" fill="url(#sgc)" stroke="#8f5d0e" stroke-width="1.2"/><text x="150" y="98" text-anchor="middle" font-size="11" font-weight="900" fill="#8f5d0e" font-family="Arial Narrow,Arial,sans-serif">₽</text></g>
@@ -240,6 +244,7 @@ secs.append(f'''<header class="cover" id="top" data-num="01" data-title="Обл�
 <h1 class="mast"><span class="ln"><i>Коммерческое</i></span><span class="ln"><i>предложение</i></span></h1>
 <p class="sub" {a('up', .35)}>по запускам от Виталия Лугового</p>
 <img class="fig" src="assets/img/portrait.png" width="541" height="950" alt="Виталий Луговой" {a('z', .25)}>
+<img class="fig blink" src="assets/img/portrait_blink.png" width="541" height="950" alt="" aria-hidden="true" decoding="async">
 <div class="left">
   <p class="motto" {a('up', .5)}>Помогаю экспертам делать миллионные запуски</p>
   <p {a('up', .62)}>Берусь за запуск под ключ: от анализа аудитории и&nbsp;распаковки до прогрева, вебинара и&nbsp;продаж.</p>
@@ -280,7 +285,7 @@ section('about', 'Обо мне', f'''
 cards = ''
 for k, c in enumerate(cases):
     st = c['sumtxt'].replace(' ₽', '<i>&nbsp;₽</i>')
-    cards += '<a class="it card" href="#%s" %s><small><span>Кейс <b>%02d</b></span><span>→</span></small><div><h3>%s</h3></div><div class="sum">%s<span>%s</span>%s</div></a>' % (
+    cards += '<a class="it card" href="#%s" %s><small><span>Кейс <b>%02d</b></span><span>→</span></small><div><h3>%s</h3></div><div class="sum">%s<span>%s</span></div>%s</a>' % (
         c['id'], a('up', (k % 3) * .08), c['n'], esc(c['short']), st, esc(c['sumnote']), romi_card(c))
 section('projects', 'Мои проекты', f'''
 <div class="kicker">Вот мои проекты</div>
@@ -476,7 +481,7 @@ section('contact', 'Контакты', f'''
   <div class="row" {a('up', .4)}>{link(TG, 'Связаться со мной', 'go')}<p>@vitalijlugovoj в Telegram</p></div>
   <div class="soc" {a('up', .5)}>{link(CHANNEL, 'Канал про запуски')}{link(REVIEWS, 'Отзывы')}</div>
 </div>
-{SAFE}''', 'final', '30%', '70%')
+<div class="safe-wrap">{SAFE}<div class="safe-cta"><a class="go" href="{TG}" target="_blank" rel="noopener noreferrer">Написать в Telegram</a></div></div>''', 'final', '30%', '70%')
 
 css = open(B + '/site.css', encoding='utf8').read()
 fonts = open(OUT + '/assets/fonts/fonts.css', encoding='utf8').read()
