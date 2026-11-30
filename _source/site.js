@@ -121,7 +121,8 @@
 
     /* звук: монетка стукается о крышку и падает в сейф. Он синтезируется на лету, звуковых файлов нет.
        Браузеры разрешают звук только после касания страницы (клик, тап, клавиша), до этого монетка падает молча */
-    var actx = null, master = null;
+    var actx = null, master = null, pendingT = 0, hint = D.querySelector('.snd-hint');
+    function showHint(on) { if (hint) hint.classList.toggle('show', !!on); }
     function unlock() {
       try {
         if (!actx) {
@@ -132,7 +133,14 @@
           master = actx.createGain(); master.gain.value = .42; master.connect(cmp); cmp.connect(actx.destination);
         }
         var p = actx.state === 'suspended' ? actx.resume() : Promise.resolve();
-        return p;
+        /* если монета уже упала молча, то на первое же касание страницы звон проигрывается вдогонку */
+        return p.then(function () {
+          if (pendingT && actx.state === 'running') {
+            var fresh = performance.now() - pendingT < 20000;
+            pendingT = 0; showHint(false);
+            if (fresh) coinSound();
+          }
+        });
       } catch (e) { return Promise.resolve(); }
     }
     ['pointerdown', 'mousedown', 'keydown', 'touchend', 'click'].forEach(function (ev) { W.addEventListener(ev, unlock, { passive: true }); });
@@ -151,7 +159,10 @@
     }
     function coinSound() {
       try {
-        if (!actx || actx.state !== 'running') return;
+        if (!actx || actx.state !== 'running') {
+          /* браузер ещё не разрешил звук (не было клика, касания или клавиши): подсказываем один раз */
+          pendingT = performance.now(); showHint(true); return;
+        }
         var t = actx.currentTime + .02;
         clink(t);                                   /* удар монеты о крышку */
         var t2 = t + .46;                           /* монета ушла в прорезь */
@@ -248,7 +259,7 @@
           if (sfe) sfe.classList.add('got');
         }
       } else if (landed) {
-        landed = false; coin.style.opacity = ''; coin.style.clipPath = '';
+        landed = false; coin.style.opacity = ''; coin.style.clipPath = ''; pendingT = 0; showHint(false);
         var so = D.querySelector('.safe'); if (so) so.classList.remove('got');
       }
       coin.style.setProperty('--g', g.toFixed(3)); coin.style.setProperty('--gl', gl.toFixed(3)); coin.style.setProperty('--sp', sp.toFixed(3));
