@@ -118,6 +118,41 @@
     var coin = D.createElement('div'); coin.className = 'coin'; coin.setAttribute('aria-hidden', 'true'); coin.innerHTML = '<i></i><b></b>';
     D.body.appendChild(coin);
     var A = [], r = 13, raf = 0, landed = false, landT = 0;
+
+    /* звук: монетка стукается о крышку и падает в сейф. Он синтезируется на лету, звуковых файлов нет.
+       Браузеры разрешают звук только после касания страницы (клик, тап, клавиша), до этого монетка падает молча */
+    var actx = null, master = null;
+    function unlock() {
+      try {
+        if (!actx) {
+          var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return;
+          actx = new AC(); master = actx.createGain(); master.gain.value = .7; master.connect(actx.destination);
+        }
+        if (actx.state === 'suspended') actx.resume();
+      } catch (e) {}
+    }
+    ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { W.addEventListener(ev, unlock, { passive: true }); });
+    function tone(t, f, dur, gain, type) {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + .004);       /* резкий удар */
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);      /* затухание */
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+    }
+    function coinSound() {
+      try {
+        if (!actx || actx.state !== 'running') return;
+        var t = actx.currentTime + .02;
+        /* удар монеты о крышку: короткий металлический звон */
+        tone(t, 2637, .34, .10, 'triangle'); tone(t, 3951, .22, .06, 'sine'); tone(t, 5300, .12, .03, 'sine');
+        /* через 0,46 с (когда монета ушла в прорезь): глухой стук и звон монет внутри */
+        var t2 = t + .46;
+        tone(t2, 190, .22, .22, 'sine');
+        tone(t2, 1760, .5, .07, 'triangle'); tone(t2 + .05, 2349, .45, .05, 'triangle'); tone(t2 + .11, 3136, .4, .04, 'triangle');
+      } catch (e) {}
+    }
+
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
     function measure() {
       var sy = W.scrollY || H.scrollTop, vh = W.innerHeight, list = [];
@@ -195,7 +230,7 @@
       /* прыжок в сейф: после приземления на крышку монетка по времени уходит в прорезь и пропадает, сейф вздрагивает */
       var sfe = a.safe ? D.querySelector('.safe') : null;
       if (a.safe && s > a.ws) {
-        if (!landed) { landed = true; landT = performance.now(); }
+        if (!landed) { landed = true; landT = performance.now(); coinSound(); }
         var dp = clamp((performance.now() - landT) / 560, 0, 1), de = dp * dp * (3 - 2 * dp);
         var drop = de * (2 * r + 8);
         yv += drop; deg = 0; sx = 1; x = a.xe;
