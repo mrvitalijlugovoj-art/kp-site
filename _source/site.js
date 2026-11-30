@@ -275,6 +275,33 @@
     measure();
   })();
 
+  /* правая навигация-точки: одна точка на каждый раздел, активная подсвечена, по точке можно перейти */
+  var dotsNav = (function () {
+    var secs = $$('[data-num]');
+    if (secs.length < 3) return null;
+    var nav = D.createElement('nav'); nav.className = 'dots'; nav.setAttribute('aria-label', 'Разделы страницы');
+    var dots = secs.map(function (s) {
+      var label = s.getAttribute('data-num') + ' · ' + s.getAttribute('data-title');
+      var a = D.createElement('a'); a.className = 'dot'; a.href = '#' + (s.id || ''); a.setAttribute('aria-label', label);
+      a.innerHTML = '<i></i><span></span>'; a.lastChild.textContent = label;
+      a.addEventListener('click', function (e) { e.preventDefault(); s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
+      nav.appendChild(a);
+      return a;
+    });
+    D.body.appendChild(nav);
+    if (hasIO) {
+      var dio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var k = secs.indexOf(e.target);
+          dots.forEach(function (d, i) { d.classList.toggle('on', i === k); if (i === k) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+        });
+      }, { rootMargin: '-45% 0px -54% 0px' });
+      secs.forEach(function (s) { dio.observe(s); });
+    }
+    return nav;
+  })();
+
   var stick = D.querySelector('.stick'), cover = D.querySelector('.cover'), fin = D.getElementById('contact');
   var bigs = $$('.bignum'), ticking = false;
   function onScroll() {
@@ -286,6 +313,7 @@
     if (!reduce && y < cover.offsetHeight + 120) cover.style.setProperty('--p', Math.max(0, y).toFixed(1));
     var pastCover = y > cover.offsetHeight * .6;
     vf.classList.toggle('on', pastCover);
+    if (dotsNav) dotsNav.classList.toggle('on', pastCover);
     var finTop = fin ? fin.getBoundingClientRect().top : 9e9;
     stick.classList.toggle('on', y > vh * .8 && finTop > vh * .3);
     if (!reduce) bigs.forEach(function (n) {

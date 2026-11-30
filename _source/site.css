@@ -362,3 +362,16 @@ a:hover .play{transform:scale(1.08)}
 @media print{.coin{display:none}}
 @media(prefers-reduced-motion:reduce){.coin{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* правая навигация-точки */
+.dots{position:fixed;right:clamp(8px,1.3vw,22px);top:50%;transform:translate(10px,-50%);z-index:93;display:flex;flex-direction:column;gap:3px;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s var(--ease)}
+.dots.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.dot{position:relative;display:flex;align-items:center;justify-content:center;width:20px;height:13px}
+.dot i{display:block;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.34);transition:transform .25s var(--ease),background .25s,box-shadow .25s}
+.dot:hover i,.dot:focus-visible i{background:#fff;transform:scale(1.5)}
+.dot.on i{background:var(--hot);transform:scale(1.9);box-shadow:0 0 10px rgba(242,69,28,.75)}
+.dot span{position:absolute;right:calc(100% + 8px);top:50%;transform:translate(6px,-50%);white-space:nowrap;padding:6px 10px 5px;background:#fff;color:#0d0f0e;font:700 12px/1 var(--text);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 3px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--ease)}
+.dot:hover span,.dot:focus-visible span{opacity:1;transform:translate(0,-50%)}
+.dot:focus-visible{outline:none}
+@media(max-width:900px){.dots{display:none}}
+@media(max-height:560px){.dots{gap:1px}.dot{height:10px}}
+@media print{.dots{display:none}}
