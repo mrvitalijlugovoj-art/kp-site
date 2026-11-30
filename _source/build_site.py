@@ -239,13 +239,12 @@ def section(sid, title, body, cls='', gx='50%', gy='60%', bignum=None):
 # ---------------------------------------------------------------- ОБЛОЖКА
 counter[0] += 1
 secs.append(f'''<header class="cover" id="top" data-num="01" data-title="Обложка">
-<div class="cbg" aria-hidden="true"></div>
 <div class="strip"><span>@lugovoy.vitaliy</span><span>Запуски онлайн-школ · Москва</span></div>
 <div class="cstage">
 <h1 class="mast"><span class="ln"><i>Коммерческое</i></span><span class="ln"><i>предложение</i></span></h1>
 <p class="sub" {a('up', .35)}>по запускам от Виталия Лугового</p>
 <img class="fig" src="assets/img/portrait.png" width="541" height="950" alt="Виталий Луговой" {a('z', .25)}>
-<img class="fig blink" src="assets/img/portrait_blink.png" width="541" height="950" alt="" aria-hidden="true" decoding="async">
+<img class="fig blink" src="assets/img/portrait_blink.png" width="541" height="950" alt="" aria-hidden="true" decoding="async" fetchpriority="low">
 <div class="left">
   <p class="motto" {a('up', .5)}>Помогаю экспертам делать миллионные запуски</p>
   <p {a('up', .62)}>Берусь за запуск под ключ: от анализа аудитории и&nbsp;распаковки до прогрева, вебинара и&nbsp;продаж.</p>

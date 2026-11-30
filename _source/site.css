@@ -431,11 +431,3 @@ a:hover .play{transform:scale(1.08)}
 @media(max-width:900px){.cover .fig.blink{margin:-112vw auto 0}}
 @media(prefers-reduced-motion:reduce){.cover .fig.blink{display:none}}
 @media print{.cover .fig.blink{display:none}}
-
-/* 3D-фон обложки (Spline): тёмная стена кубов со светящимися гранями, цвет сдвинут под фирменный оранжевый */
-.cover .cbg{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
-.cover .cbg.on{opacity:1}
-.cover .cbg spline-viewer{position:absolute;inset:0;width:100%;height:100%;display:block;filter:hue-rotate(-100deg) saturate(1.2)}
-.cover .cbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,10,8,.38) 0%,rgba(12,10,8,.22) 45%,rgba(12,10,8,.9) 100%)}
-@media(max-width:900px){.cover .cbg{display:none}}
-@media print{.cover .cbg{display:none}}
