@@ -433,6 +433,15 @@ doc = '''<!DOCTYPE html>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Коммерческое предложение · Виталий Луговой">
 <meta property="og:description" content="Миллионные запуски для экспертов: кейсы, процесс и условия работы.">
+<meta property="og:url" content="https://mrvitalijlugovoj-art.github.io/kp-site/">
+<meta property="og:site_name" content="Виталий Луговой">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://mrvitalijlugovoj-art.github.io/kp-site/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Коммерческое предложение по запускам от Виталия Лугового">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mrvitalijlugovoj-art.github.io/kp-site/assets/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%%3E%%3Crect width='64' height='64' rx='14' fill='%%23F2451C'/%%3E%%3Cpath d='M18 14h8v14l12-14h10L34 30l15 20H39L28 35l-2 2v13h-8z' fill='%%23fff'/%%3E%%3C/svg%%3E">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/raxdHjafvdAIOju4GcIfJH0i7zi50X3zRtuLNiMS0d6iDr-MD5Si9NGLM2-0djON_ZuWxV3ePOw.woff2">
 <style>
