@@ -414,18 +414,6 @@ a:hover .play{transform:scale(1.08)}
 .qz-note{margin-top:16px;color:var(--mute);font-size:clamp(12px,.9vw,16px)}
 @media(max-width:600px){.qz-act .go{display:block;width:100%;text-align:center}}
 @media print{.qz{display:none}}
-/* колонки цифр на фоне: едва заметны, медленно ползут вверх (биржевая лента) */
-.cover .cnum{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
-  -webkit-mask-image:linear-gradient(180deg,transparent 4%,#000 22%,#000 46%,transparent 66%);mask-image:linear-gradient(180deg,transparent 4%,#000 22%,#000 46%,transparent 66%)}
-.cover .nc{position:absolute;left:var(--x);top:0;font:900 clamp(22px,2.3vw,40px)/1 var(--cond);color:rgba(255,255,255,.065);white-space:nowrap}
-.cover .nc.hot{color:rgba(242,69,28,.14)}
-.cover .nci{animation:cnumUp var(--d) linear var(--s) infinite;will-change:transform}
-.cover .nci>div{padding:.9em 0}
-@keyframes cnumUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}
-@media(max-width:900px){.cover .nc{font-size:20px}.cover .nc:nth-child(n+5){display:none}.cover .nc:nth-child(1){left:3%}.cover .nc:nth-child(2){left:28%}.cover .nc:nth-child(3){left:53%}.cover .nc:nth-child(4){left:78%}}
-@media(prefers-reduced-motion:reduce){.cover .nci{animation:none}}
-@media print{.cover .cnum{display:none}}
-
 /* блик по заголовку: раз в 9 секунд по слову скользит тёплая полоса света, остальное время слово обычное */
 @keyframes shine{0%{background-position:90% 0}12%,100%{background-position:10% 0}}
 @media(prefers-reduced-motion:reduce){.cover .mast .ln>i{background:none;color:#fff;-webkit-background-clip:border-box;background-clip:border-box}}
