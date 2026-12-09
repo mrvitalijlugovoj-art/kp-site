@@ -232,23 +232,10 @@ def section(sid, title, body, cls='', gx='50%', gy='60%', bignum=None):
         cls, sid, n, esc(title), gx, gy, f, big, body))
 
 
-import random as _rnd
-
-# золотая пыль на фоне обложки: 38 крошечных частиц плывут вверх и в стороны (только transform и opacity, без фильтров)
-_dr = _rnd.Random(21)
-_parts = ''
-for _i in range(38):
-    _big = _i % 4 == 0
-    _size = _dr.choice([10, 12, 14, 16]) if _big else _dr.choice([2, 2, 3, 3, 4])
-    _parts += '<i class="%s" style="left:%d%%;top:%d%%;width:%dpx;height:%dpx;--dx:%dpx;--dy:-%dvh;--a:%.2f;--d:%ds;--s:-%ds"></i>' % (
-        'pb' if _big else 'ps', _dr.randint(1, 99), _dr.randint(40, 105), _size, _size, _dr.randint(-90, 90), _dr.randint(35, 75),
-        _dr.uniform(.35, .7) if _big else _dr.uniform(.55, 1), _dr.randint(16, 38), _dr.randint(0, 36))
-DUST = '<div class="dust" aria-hidden="true">%s</div>' % _parts
 
 # ---------------------------------------------------------------- ОБЛОЖКА
 counter[0] += 1
 secs.append(f'''<header class="cover" id="top" data-num="01" data-title="Обложка">
-{DUST}
 <div class="strip"><span>@lugovoy.vitaliy</span><span>Запуски онлайн-школ · Москва</span></div>
 <div class="cstage">
 <h1 class="mast"><span class="ln"><i>Коммерческое</i></span><span class="ln"><i>предложение</i></span></h1>
