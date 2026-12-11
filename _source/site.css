@@ -413,12 +413,3 @@ a:hover .play{transform:scale(1.08)}
 .qz-note{margin-top:16px;color:var(--mute);font-size:clamp(12px,.9vw,16px)}
 @media(max-width:600px){.qz-act .go{display:block;width:100%;text-align:center}}
 @media print{.qz{display:none}}
-/* Золотая пыль плывёт за содержимым обложки. */
-.cover .dust{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.cover .dust i{position:absolute;display:block;border-radius:50%;opacity:0;animation:dustUp var(--d) linear var(--s) infinite;will-change:transform,opacity}
-.cover .dust .ps{background:rgb(255,214,130);box-shadow:0 0 6px rgba(255,190,90,.8)}
-.cover .dust .pb{background:radial-gradient(circle,rgba(255,214,130,.9) 0,rgba(255,170,70,.45) 38%,rgba(255,150,60,0) 70%)}
-@keyframes dustUp{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:var(--a)}85%{opacity:var(--a)}100%{transform:translate3d(var(--dx),var(--dy),0);opacity:0}}
-@media(max-width:900px){.cover .dust i:nth-child(n+21){display:none}}
-@media(prefers-reduced-motion:reduce){.cover .dust{display:none}}
-@media print{.cover .dust{display:none}}
